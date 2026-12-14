@@ -35,7 +35,7 @@ export function Header() {
         </div>
 
         <div className="search-box">
-          <Search size={16} className="search-icon" />
+          <Search size={16} className="search-icon" aria-hidden="true" />
           <input
             type="search"
             value={ui.searchQuery}
@@ -50,7 +50,7 @@ export function Header() {
               onClick={() => dispatch({ type: "SET_SEARCH", query: "" })}
               aria-label="Clear search"
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -62,6 +62,7 @@ export function Header() {
               <button
                 key={role}
                 type="button"
+                aria-pressed={auth.role === role}
                 className={`role-tab ${auth.role === role ? "active" : ""}`}
                 onClick={() => handleRoleChange(role)}
               >
@@ -73,13 +74,14 @@ export function Header() {
           {/* UI Toggle: Live HTTP & State Inspector */}
           <button
             type="button"
+            aria-expanded={ui.inspectorOpen}
             className={`btn ${ui.inspectorOpen ? "btn-active" : ""}`}
             onClick={() =>
               dispatch({ type: "SET_INSPECTOR_OPEN", open: !ui.inspectorOpen })
             }
             title="Toggle Layer 1 HTTP & State Inspector"
           >
-            <Activity size={15} />
+            <Activity size={15} aria-hidden="true" />
             <span>Dev</span>
             {state.logs.length > 0 && (
               <span className="badge">{state.logs.length}</span>
@@ -89,21 +91,23 @@ export function Header() {
           {/* UI Toggle: Dark / Light Theme */}
           <button
             type="button"
+            aria-pressed={ui.theme === "dark"}
             className="btn btn-icon"
             onClick={() => dispatch({ type: "TOGGLE_THEME" })}
             title="Toggle Dark / Light Theme"
             aria-label="Toggle Theme"
           >
-            {ui.theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+            {ui.theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
           </button>
 
           {/* Cart Drawer Toggle */}
           <button
             type="button"
+            aria-expanded={ui.cartOpen}
             className="btn btn-primary"
             onClick={() => dispatch({ type: "SET_CART_OPEN", open: true })}
           >
-            <ShoppingCart size={16} />
+            <ShoppingCart size={16} aria-hidden="true" />
             <span>Cart</span>
             <span
               className="badge"

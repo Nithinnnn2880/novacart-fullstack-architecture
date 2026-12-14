@@ -195,6 +195,7 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
             <button
               key={category}
               type="button"
+              aria-pressed={state.ui.selectedCategory === category}
               className={`pill ${state.ui.selectedCategory === category ? "active" : ""}`}
               onClick={() => dispatch({ type: "SET_CATEGORY", category })}
             >
@@ -225,21 +226,23 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
           <div className="segmented" role="group" aria-label="Layout view">
             <button
               type="button"
+              aria-pressed={state.ui.layout === "grid"}
               className={state.ui.layout === "grid" ? "active" : ""}
               onClick={() => dispatch({ type: "SET_LAYOUT", layout: "grid" })}
               aria-label="Grid layout"
               title="Grid layout"
             >
-              <LayoutGrid size={15} />
+              <LayoutGrid size={15} aria-hidden="true" />
             </button>
             <button
               type="button"
+              aria-pressed={state.ui.layout === "list"}
               className={state.ui.layout === "list" ? "active" : ""}
               onClick={() => dispatch({ type: "SET_LAYOUT", layout: "list" })}
               aria-label="List layout"
               title="List layout"
             >
-              <List size={15} />
+              <List size={15} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -276,9 +279,11 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
             const isAdded = justAddedId === product.id;
             return (
               <article key={product.id} className="product-card">
-                <div
+                <button
+                  type="button"
                   className="product-visual-wrap"
                   onClick={() => setSelectedProduct(product)}
+                  aria-label={`View details for ${product.name}`}
                 >
                   <ProductVisual category={product.category} accent={product.accent} />
                   <div className="visual-overlay-top">
@@ -287,7 +292,7 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
                       <span className="pill-glass pill-highlight">{product.badge}</span>
                     )}
                   </div>
-                </div>
+                </button>
 
                 <div className="product-body">
                   <div className="product-title-row">
@@ -303,7 +308,7 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
                   <p className="product-desc">{product.description}</p>
                   <div className="product-meta">
                     <span className="rating-chip">
-                      <Star size={13} fill="currentColor" /> {product.rating.toFixed(1)}
+                      <Star size={13} fill="currentColor" aria-hidden="true" /> {product.rating.toFixed(1)}
                     </span>
                     <span>{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</span>
                   </div>
@@ -316,7 +321,7 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
                       disabled={product.stock === 0}
                       onClick={() => handleQuickAdd(product)}
                     >
-                      {isAdded ? <Check size={15} /> : <ShoppingCart size={15} />}
+                      {isAdded ? <Check size={15} aria-hidden="true" /> : <ShoppingCart size={15} aria-hidden="true" />}
                       <span>{isAdded ? "Added" : "Add to Cart"}</span>
                     </button>
 
@@ -327,7 +332,7 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
                       title="Quick view details"
                       aria-label={`Quick view ${product.name}`}
                     >
-                      <Eye size={15} />
+                      <Eye size={15} aria-hidden="true" />
                     </button>
 
                     {isAdmin && (
@@ -339,7 +344,7 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
                           onClick={() => handleDiscountPrice(product)}
                           title="PUT /api/products/[id] (-10% price)"
                         >
-                          <Pencil size={14} />
+                          <Pencil size={14} aria-hidden="true" />
                           <span>-10%</span>
                         </button>
                         <button
@@ -350,7 +355,7 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
                           title="DELETE /api/products/[id]"
                           aria-label={`Delete ${product.name}`}
                         >
-                          <Trash2 size={14} />
+                          <Trash2 size={14} aria-hidden="true" />
                         </button>
                       </>
                     )}

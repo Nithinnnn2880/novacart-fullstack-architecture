@@ -50,6 +50,7 @@ body {
   color: var(--text);
   font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+  scroll-padding-top: 84px;
 }
 
 button,
@@ -494,6 +495,12 @@ select:focus-visible {
 .product-visual-wrap {
   position: relative;
   cursor: pointer;
+  border: none;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  width: 100%;
+  display: block;
 }
 
 .products-list .product-visual-wrap {
@@ -961,6 +968,10 @@ select:focus-visible {
     justify-content: space-between;
     flex-wrap: wrap;
   }
+  .btn,
+  .pill {
+    min-height: 44px;
+  }
   .hero-showcase {
     grid-template-columns: 1fr;
   }
@@ -975,5 +986,19 @@ select:focus-visible {
   }
   .products-list .product-visual-wrap {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .product-card:hover {
+    transform: none;
   }
 }

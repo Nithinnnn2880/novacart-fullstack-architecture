@@ -49,11 +49,12 @@ export function ProductModal({ product, onClose }: ProductModalProps) {
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
+          autoFocus
           className="btn btn-icon modal-close"
           onClick={onClose}
           aria-label="Close product details"
         >
-          <X size={16} />
+          <X size={16} aria-hidden="true" />
         </button>
 
         <div className="modal-grid">
@@ -81,8 +82,8 @@ export function ProductModal({ product, onClose }: ProductModalProps) {
             <p className="modal-desc">{product.description}</p>
 
             <div className="modal-perks">
-              <div><Truck size={15} /> Free express shipping on orders over $250</div>
-              <div><ShieldCheck size={15} /> 2-year NovaCare hardware warranty</div>
+              <div><Truck size={15} aria-hidden="true" /> Free express shipping on orders over $250</div>
+              <div><ShieldCheck size={15} aria-hidden="true" /> 2-year NovaCare hardware warranty</div>
             </div>
 
             <div className="modal-actions">

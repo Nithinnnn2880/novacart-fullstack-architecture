@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { apiClient, ApiError } from "@/lib/apiClient";
@@ -17,6 +17,17 @@ export function CartDrawer({ onOrderCompleted }: CartDrawerProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
+
+  useEffect(() => {
+    if (!state.ui.cartOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        dispatch({ type: "SET_CART_OPEN", open: false });
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [state.ui.cartOpen, dispatch]);
 
   if (!state.ui.cartOpen) return null;
 
@@ -55,19 +66,20 @@ export function CartDrawer({ onOrderCompleted }: CartDrawerProps) {
       className="drawer-backdrop"
       onClick={() => dispatch({ type: "SET_CART_OPEN", open: false })}
     >
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()} aria-label="Shopping Cart">
+      <aside className="drawer-panel" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} aria-label="Shopping Cart">
         <div className="drawer-header">
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <ShoppingBag size={18} />
+            <ShoppingBag size={18} aria-hidden="true" />
             <h2>Your Cart</h2>
           </div>
           <button
             type="button"
+            autoFocus
             className="btn btn-icon"
             onClick={() => dispatch({ type: "SET_CART_OPEN", open: false })}
             aria-label="Close cart"
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
