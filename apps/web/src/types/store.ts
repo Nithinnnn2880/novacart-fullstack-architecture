@@ -33,6 +33,7 @@ export interface UiToggles {
   inspectorOpen: boolean;
   selectedCategory: string;
   searchQuery: string;
+  sortBy: "featured" | "price-asc" | "price-desc" | "rating";
 }
 
 export interface HttpLogEntry {

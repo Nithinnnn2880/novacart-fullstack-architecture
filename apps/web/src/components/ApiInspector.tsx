@@ -11,18 +11,27 @@ export function ApiInspector() {
     <section className="inspector-card" aria-label="Client State and API Inspector">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
         <div>
-          <h2 style={{ fontSize: "1.05rem" }}>Layer 1 Live Inspector</h2>
+          <h2 style={{ fontSize: "1.05rem" }}>Developer Inspector</h2>
           <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
-            Tracks temporary browser state (carts, UI toggles, login status) and outgoing HTTP requests (GET, POST, PUT, DELETE).
+            Live browser state (carts, UI toggles, login status) and HTTP API Client requests (GET, POST, PUT, DELETE).
           </p>
         </div>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => dispatch({ type: "CLEAR_LOGS" })}
-        >
-          Clear Request Log
-        </button>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => dispatch({ type: "CLEAR_LOGS" })}
+          >
+            Clear Log
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => dispatch({ type: "SET_INSPECTOR_OPEN", open: false })}
+          >
+            Close
+          </button>
+        </div>
       </div>
 
       <div className="inspector-grid">
@@ -41,9 +50,9 @@ export function ApiInspector() {
             </strong>
           </div>
           <div className="state-row">
-            <span>UI Toggles (Theme / Layout)</span>
+            <span>UI Toggles (Theme / Layout / Sort)</span>
             <strong>
-              {state.ui.theme} · {state.ui.layout}
+              {state.ui.theme} · {state.ui.layout} · {state.ui.sortBy}
             </strong>
           </div>
           <div className="state-row">
@@ -59,7 +68,7 @@ export function ApiInspector() {
         <div className="log-list">
           {state.logs.length === 0 ? (
             <div style={{ color: "var(--text-muted)", fontSize: "0.84rem", padding: "10px" }}>
-              No HTTP requests logged yet. Filter products, add an item (Admin), or place an order to watch live API Client traffic.
+              No HTTP requests logged yet. Filter products, add an item (Admin), or place an order to inspect live API traffic.
             </div>
           ) : (
             state.logs.map((entry) => (
@@ -68,7 +77,7 @@ export function ApiInspector() {
                   {entry.method}
                 </span>
                 <span title={entry.summary}>
-                  {entry.url} <span style={{ color: "var(--text-muted)" }}>— {entry.summary}</span>
+                  {entry.url} <span style={{ color: "var(--text-muted)" }}>({entry.summary})</span>
                   {entry.edgeCache && (
                     <span className="badge" style={{ marginLeft: "6px" }}>
                       CDN:{entry.edgeCache}

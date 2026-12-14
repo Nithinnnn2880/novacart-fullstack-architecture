@@ -31,6 +31,7 @@ type StoreAction =
   | { type: "SET_INSPECTOR_OPEN"; open: boolean }
   | { type: "SET_CATEGORY"; category: string }
   | { type: "SET_SEARCH"; query: string }
+  | { type: "SET_SORT"; sortBy: UiToggles["sortBy"] }
   | { type: "SIGN_IN"; role: Exclude<UserRole, "guest"> }
   | { type: "SIGN_OUT" }
   | { type: "PUSH_LOG"; entry: HttpLogEntry }
@@ -51,9 +52,10 @@ const INITIAL_STATE: StoreState = {
     theme: "dark",
     layout: "grid",
     cartOpen: false,
-    inspectorOpen: true,
+    inspectorOpen: false,
     selectedCategory: "All",
     searchQuery: "",
+    sortBy: "featured",
   },
   auth: DEFAULT_AUTH,
   logs: [],
@@ -135,6 +137,9 @@ function storeReducer(state: StoreState, action: StoreAction): StoreState {
     case "SET_SEARCH":
       return { ...state, ui: { ...state.ui, searchQuery: action.query } };
 
+    case "SET_SORT":
+      return { ...state, ui: { ...state.ui, sortBy: action.sortBy } };
+
     case "SIGN_IN":
       return {
         ...state,
@@ -208,6 +213,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             theme: state.ui.theme,
             layout: state.ui.layout,
             inspectorOpen: state.ui.inspectorOpen,
+            sortBy: state.ui.sortBy,
           },
           auth: state.auth,
         })

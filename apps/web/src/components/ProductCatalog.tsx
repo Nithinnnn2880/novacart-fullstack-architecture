@@ -1,10 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { Pencil, Plus, ShoppingCart, Star, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  Check,
+  Eye,
+  LayoutGrid,
+  List,
+  PackageOpen,
+  Pencil,
+  Plus,
+  ShoppingCart,
+  Star,
+  Trash2,
+} from "lucide-react";
+import { ProductModal } from "@/components/ProductModal";
+import { ProductVisual } from "@/components/ProductVisual";
 import { useStore } from "@/context/StoreContext";
 import { apiClient, ApiError } from "@/lib/apiClient";
-import type { Product } from "@/types/store";
+import type { Product, UiToggles } from "@/types/store";
 
 const CATEGORIES = ["All", "Keyboards", "Audio", "Monitors", "Accessories"] as const;
 
@@ -24,7 +37,31 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
   const [newStock, setNewStock] = useState("12");
   const [newDesc, setNewDesc] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [justAddedId, setJustAddedId] = useState<string | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const sortedProducts = useMemo(() => {
+    const copy = [...products];
+    switch (state.ui.sortBy) {
+      case "price-asc":
+        return copy.sort((a, b) => a.price - b.price);
+      case "price-desc":
+        return copy.sort((a, b) => b.price - a.price);
+      case "rating":
+        return copy.sort((a, b) => b.rating - a.rating);
+      default:
+        return copy;
+    }
+  }, [products, state.ui.sortBy]);
+
+  function handleQuickAdd(product: Product) {
+    dispatch({ type: "ADD_TO_CART", product });
+    setJustAddedId(product.id);
+    setTimeout(() => {
+      setJustAddedId((curr) => (curr === product.id ? null : curr));
+    }, 900);
+  }
 
   async function handleCreateProduct(e: React.FormEvent) {
     e.preventDefault();
@@ -87,11 +124,11 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
   }
 
   return (
-    <section>
+    <section id="catalog">
       {/* Admin Create Panel (Demonstrates POST /api/products) */}
       {isAdmin && (
         <form className="admin-panel" onSubmit={handleCreateProduct}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
             <strong>Admin Catalog Manager (POST / PUT / DELETE)</strong>
             <span className="badge badge-warn">Role: Admin</span>
           </div>
@@ -151,7 +188,7 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
         </form>
       )}
 
-      {/* Category Filter Toolbar */}
+      {/* Category Filter, Sort & Layout Toolbar */}
       <div className="toolbar">
         <div className="filter-pills">
           {CATEGORIES.map((category) => (
@@ -165,99 +202,170 @@ export function ProductCatalog({ products, loading, onRefresh }: ProductCatalogP
             </button>
           ))}
         </div>
-        <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-          {loading ? "Loading catalog..." : `${products.length} product(s) shown`}
-        </span>
+
+        <div className="toolbar-right">
+          <span style={{ fontSize: "0.83rem", color: "var(--text-muted)" }}>
+            {loading ? "Loading..." : `${sortedProducts.length} item(s)`}
+          </span>
+
+          <select
+            className="sort-select"
+            aria-label="Sort products"
+            value={state.ui.sortBy}
+            onChange={(e) =>
+              dispatch({ type: "SET_SORT", sortBy: e.target.value as UiToggles["sortBy"] })
+            }
+          >
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+
+          <div className="segmented" role="group" aria-label="Layout view">
+            <button
+              type="button"
+              className={state.ui.layout === "grid" ? "active" : ""}
+              onClick={() => dispatch({ type: "SET_LAYOUT", layout: "grid" })}
+              aria-label="Grid layout"
+              title="Grid layout"
+            >
+              <LayoutGrid size={15} />
+            </button>
+            <button
+              type="button"
+              className={state.ui.layout === "list" ? "active" : ""}
+              onClick={() => dispatch({ type: "SET_LAYOUT", layout: "list" })}
+              aria-label="List layout"
+              title="List layout"
+            >
+              <List size={15} />
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Product Grid or List */}
-      <div className={state.ui.layout === "grid" ? "products-grid" : "products-list"}>
-        {products.map((product) => (
-          <article key={product.id} className="product-card">
-            <div className="product-visual" style={{ background: product.accent }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span
-                  style={{
-                    fontSize: "0.74rem",
-                    padding: "3px 9px",
-                    borderRadius: "999px",
-                    background: "rgba(15, 23, 42, 0.45)",
-                  }}
+      {/* Loading Skeletons */}
+      {loading && products.length === 0 ? (
+        <div className="products-grid">
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <div key={idx} className="skeleton-card" />
+          ))}
+        </div>
+      ) : sortedProducts.length === 0 ? (
+        <div className="empty-state">
+          <PackageOpen size={30} />
+          <strong>No hardware matched your current filter</strong>
+          <p style={{ fontSize: "0.88rem" }}>
+            Try clearing your search query or switching back to all categories.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              dispatch({ type: "SET_CATEGORY", category: "All" });
+              dispatch({ type: "SET_SEARCH", query: "" });
+            }}
+          >
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <div className={state.ui.layout === "grid" ? "products-grid" : "products-list"}>
+          {sortedProducts.map((product) => {
+            const isAdded = justAddedId === product.id;
+            return (
+              <article key={product.id} className="product-card">
+                <div
+                  className="product-visual-wrap"
+                  onClick={() => setSelectedProduct(product)}
                 >
-                  {product.category}
-                </span>
-                {product.badge && (
-                  <span
-                    style={{
-                      fontSize: "0.72rem",
-                      fontWeight: 700,
-                      padding: "3px 9px",
-                      borderRadius: "999px",
-                      background: "rgba(255, 255, 255, 0.22)",
-                    }}
-                  >
-                    {product.badge}
-                  </span>
-                )}
-              </div>
-              <div style={{ fontSize: "0.78rem", opacity: 0.9 }}>
-                SKU · {product.id.replace("prod-", "").toUpperCase()}
-              </div>
-            </div>
+                  <ProductVisual category={product.category} accent={product.accent} />
+                  <div className="visual-overlay-top">
+                    <span className="pill-glass">{product.category}</span>
+                    {product.badge && (
+                      <span className="pill-glass pill-highlight">{product.badge}</span>
+                    )}
+                  </div>
+                </div>
 
-            <div className="product-body">
-              <div className="product-title-row">
-                <h3 className="product-title">{product.name}</h3>
-                <span className="product-price">${product.price}</span>
-              </div>
-              <p className="product-desc">{product.description}</p>
-              <div className="product-meta">
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                  <Star size={13} fill="currentColor" /> {product.rating.toFixed(1)}
-                </span>
-                <span>{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</span>
-              </div>
-
-              <div className="product-actions">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  style={{ flex: 1 }}
-                  disabled={product.stock === 0}
-                  onClick={() => dispatch({ type: "ADD_TO_CART", product })}
-                >
-                  <ShoppingCart size={15} />
-                  <span>Add to Cart</span>
-                </button>
-
-                {isAdmin && (
-                  <>
+                <div className="product-body">
+                  <div className="product-title-row">
                     <button
                       type="button"
-                      className="btn"
-                      disabled={busyId === product.id}
-                      onClick={() => handleDiscountPrice(product)}
-                      title="PUT /api/products/[id] (-10% price)"
+                      className="product-title-btn"
+                      onClick={() => setSelectedProduct(product)}
                     >
-                      <Pencil size={14} />
-                      <span>-10% (PUT)</span>
+                      {product.name}
                     </button>
+                    <span className="product-price">${product.price}</span>
+                  </div>
+                  <p className="product-desc">{product.description}</p>
+                  <div className="product-meta">
+                    <span className="rating-chip">
+                      <Star size={13} fill="currentColor" /> {product.rating.toFixed(1)}
+                    </span>
+                    <span>{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</span>
+                  </div>
+
+                  <div className="product-actions">
                     <button
                       type="button"
-                      className="btn btn-danger"
-                      disabled={busyId === product.id}
-                      onClick={() => handleDeleteProduct(product)}
-                      title="DELETE /api/products/[id]"
+                      className={`btn ${isAdded ? "btn-active" : "btn-primary"}`}
+                      style={{ flex: 1 }}
+                      disabled={product.stock === 0}
+                      onClick={() => handleQuickAdd(product)}
                     >
-                      <Trash2 size={14} />
+                      {isAdded ? <Check size={15} /> : <ShoppingCart size={15} />}
+                      <span>{isAdded ? "Added" : "Add to Cart"}</span>
                     </button>
-                  </>
-                )}
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
+
+                    <button
+                      type="button"
+                      className="btn btn-icon"
+                      onClick={() => setSelectedProduct(product)}
+                      title="Quick view details"
+                      aria-label={`Quick view ${product.name}`}
+                    >
+                      <Eye size={15} />
+                    </button>
+
+                    {isAdmin && (
+                      <>
+                        <button
+                          type="button"
+                          className="btn"
+                          disabled={busyId === product.id}
+                          onClick={() => handleDiscountPrice(product)}
+                          title="PUT /api/products/[id] (-10% price)"
+                        >
+                          <Pencil size={14} />
+                          <span>-10%</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-icon"
+                          disabled={busyId === product.id}
+                          onClick={() => handleDeleteProduct(product)}
+                          title="DELETE /api/products/[id]"
+                          aria-label={`Delete ${product.name}`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      <ProductModal
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+      />
     </section>
   );
 }

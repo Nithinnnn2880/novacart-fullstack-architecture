@@ -2,21 +2,26 @@
 
 import {
   Activity,
-  LayoutGrid,
-  List,
-  LogIn,
-  LogOut,
   Moon,
   Search,
-  Shield,
   ShoppingCart,
   Sun,
+  X,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import type { UserRole } from "@/types/store";
 
 export function Header() {
   const { state, dispatch, cartCount } = useStore();
   const { ui, auth } = state;
+
+  function handleRoleChange(role: UserRole) {
+    if (role === "guest") {
+      dispatch({ type: "SIGN_OUT" });
+    } else {
+      dispatch({ type: "SIGN_IN", role });
+    }
+  }
 
   return (
     <header className="site-header">
@@ -25,7 +30,7 @@ export function Header() {
           <div className="brand-mark">N</div>
           <div>
             <div className="brand-title">NovaCart</div>
-            <div className="brand-sub">Layer 1 · Frontend (Client-Side)</div>
+            <div className="brand-sub">Precision Desk Gear</div>
           </div>
         </div>
 
@@ -35,12 +40,52 @@ export function Header() {
             type="search"
             value={ui.searchQuery}
             onChange={(e) => dispatch({ type: "SET_SEARCH", query: e.target.value })}
-            placeholder="Search keyboards, audio, displays..."
+            placeholder="Search keyboards, headphones, 4K monitors..."
             aria-label="Search products"
           />
+          {ui.searchQuery && (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => dispatch({ type: "SET_SEARCH", query: "" })}
+              aria-label="Clear search"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
 
         <div className="header-actions">
+          {/* Unified Account Switcher (Guest / Customer / Admin) */}
+          <div className="account-switcher" role="group" aria-label="Session Role">
+            {(["guest", "customer", "admin"] as const).map((role) => (
+              <button
+                key={role}
+                type="button"
+                className={`role-tab ${auth.role === role ? "active" : ""}`}
+                onClick={() => handleRoleChange(role)}
+              >
+                {role === "guest" ? "Guest" : role === "customer" ? "Shopper" : "Admin"}
+              </button>
+            ))}
+          </div>
+
+          {/* UI Toggle: Live HTTP & State Inspector */}
+          <button
+            type="button"
+            className={`btn ${ui.inspectorOpen ? "btn-active" : ""}`}
+            onClick={() =>
+              dispatch({ type: "SET_INSPECTOR_OPEN", open: !ui.inspectorOpen })
+            }
+            title="Toggle Layer 1 HTTP & State Inspector"
+          >
+            <Activity size={15} />
+            <span>Dev</span>
+            {state.logs.length > 0 && (
+              <span className="badge">{state.logs.length}</span>
+            )}
+          </button>
+
           {/* UI Toggle: Dark / Light Theme */}
           <button
             type="button"
@@ -51,67 +96,6 @@ export function Header() {
           >
             {ui.theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-
-          {/* UI Toggle: Grid / List View */}
-          <button
-            type="button"
-            className="btn btn-icon"
-            onClick={() =>
-              dispatch({
-                type: "SET_LAYOUT",
-                layout: ui.layout === "grid" ? "list" : "grid",
-              })
-            }
-            title="Switch Grid / List Layout"
-            aria-label="Toggle Layout"
-          >
-            {ui.layout === "grid" ? <List size={16} /> : <LayoutGrid size={16} />}
-          </button>
-
-          {/* UI Toggle: HTTP & State Inspector */}
-          <button
-            type="button"
-            className="btn"
-            onClick={() =>
-              dispatch({ type: "SET_INSPECTOR_OPEN", open: !ui.inspectorOpen })
-            }
-          >
-            <Activity size={15} />
-            <span>Inspector</span>
-          </button>
-
-          {/* Login Status Toggle (Browser Session State) */}
-          {auth.isLoggedIn ? (
-            <button
-              type="button"
-              className="btn"
-              onClick={() => dispatch({ type: "SIGN_OUT" })}
-              title={`Signed in as ${auth.name} (${auth.role})`}
-            >
-              <Shield size={15} />
-              <span>{auth.role === "admin" ? "Admin" : "Customer"}</span>
-              <LogOut size={14} />
-            </button>
-          ) : (
-            <div style={{ display: "flex", gap: "6px" }}>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => dispatch({ type: "SIGN_IN", role: "customer" })}
-              >
-                <LogIn size={15} />
-                <span>Customer Login</span>
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => dispatch({ type: "SIGN_IN", role: "admin" })}
-              >
-                <Shield size={15} />
-                <span>Admin Login</span>
-              </button>
-            </div>
-          )}
 
           {/* Cart Drawer Toggle */}
           <button

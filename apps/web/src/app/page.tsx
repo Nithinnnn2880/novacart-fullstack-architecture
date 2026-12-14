@@ -1,17 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { ArrowRight, RefreshCw, ShieldCheck, Sparkles, Star, Truck } from "lucide-react";
 import { ApiInspector } from "@/components/ApiInspector";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Header } from "@/components/Header";
 import { ProductCatalog } from "@/components/ProductCatalog";
+import { ProductVisual } from "@/components/ProductVisual";
 import { useStore } from "@/context/StoreContext";
 import { apiClient, ApiError } from "@/lib/apiClient";
 import type { Product } from "@/types/store";
 
 export default function HomePage() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,31 +47,87 @@ export default function HomePage() {
     void fetchProducts();
   }, [fetchProducts]);
 
+  const spotlight = products[0];
+
   return (
     <div className="app-shell">
       <Header />
 
       <main className="main-content">
         <div className="container">
-          <section className="hero-banner">
-            <div>
-              <h1>Developer Hardware, Built Layer by Layer</h1>
+          <section className="hero-showcase">
+            <div className="hero-copy">
+              <div className="hero-kicker">
+                <Sparkles size={13} />
+                <span>2026 Studio Desk Collection</span>
+              </div>
+              <h1>Precision Hardware Built for Deep Work</h1>
               <p>
-                <strong>Layer 1 (Frontend / Client-Side)</strong>: React &amp; Next.js UI rendering,
-                client-side state management (carts, UI toggles, login status), and a typed HTTP API
-                client firing live <code>GET</code>, <code>POST</code>, <code>PUT</code>, and{" "}
-                <code>DELETE</code> requests. Sign in as <strong>Admin</strong> to test product CRUD.
+                Tactile mechanical keyboards, calibrated 4K USB-C displays, and studio audio gear
+                tested for engineering and creative desks.
               </p>
+
+              <div className="hero-cta-row">
+                <a href="#catalog" className="btn btn-primary" style={{ textDecoration: "none" }}>
+                  <span>Shop Catalog</span>
+                  <ArrowRight size={15} />
+                </a>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => dispatch({ type: "SET_CATEGORY", category: "Keyboards" })}
+                >
+                  Browse Keyboards
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => void fetchProducts()}
+                  disabled={loading}
+                  title="Refresh catalog from API"
+                >
+                  <RefreshCw size={14} />
+                  <span>Sync</span>
+                </button>
+              </div>
+
+              <div className="hero-trust">
+                <span><Star size={14} /> 4.8 average rating</span>
+                <span><Truck size={14} /> Free shipping over $250</span>
+                <span><ShieldCheck size={14} /> 2-year hardware warranty</span>
+              </div>
             </div>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => void fetchProducts()}
-              disabled={loading}
-            >
-              <RefreshCw size={15} />
-              <span>Reload Catalog (GET)</span>
-            </button>
+
+            {spotlight && (
+              <div className="spotlight-card">
+                <ProductVisual category={spotlight.category} accent={spotlight.accent} />
+                <div className="spotlight-body">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span className="badge">Featured Drop</span>
+                    <span className="rating-chip">
+                      <Star size={13} fill="currentColor" /> {spotlight.rating.toFixed(1)}
+                    </span>
+                  </div>
+                  <strong>{spotlight.name}</strong>
+                  <div style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                    {spotlight.description}
+                  </div>
+                  <div className="spotlight-footer">
+                    <span style={{ fontSize: "1.15rem", fontWeight: 800 }}>
+                      ${spotlight.price}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={spotlight.stock === 0}
+                      onClick={() => dispatch({ type: "ADD_TO_CART", product: spotlight })}
+                    >
+                      Quick Add
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
 
           {error && (
