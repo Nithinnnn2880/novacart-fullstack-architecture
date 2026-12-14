@@ -1,0 +1,11 @@
+{
+  "name": "novacart-edge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "gen-cert": "node scripts/gen-cert.mjs",
+    "test": "node --test --test-force-exit test/edge.test.mjs"
+  }
+}

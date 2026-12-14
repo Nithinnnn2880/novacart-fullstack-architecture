@@ -62,6 +62,8 @@ async function request<T>(
     durationMs,
     timestamp: new Date().toLocaleTimeString(),
     summary: summary ?? `${method} ${path}`,
+    edgeCache: response.headers.get("x-edge-cache") ?? undefined,
+    edgeUpstream: response.headers.get("x-edge-upstream") ?? undefined,
   });
 
   if (!response.ok) {

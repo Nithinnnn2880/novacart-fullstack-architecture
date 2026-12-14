@@ -13,6 +13,7 @@ dist/
 .env
 .env.local
 .env.*.local
+services/edge/certs/
 
 # Logs & OS
 npm-debug.log*

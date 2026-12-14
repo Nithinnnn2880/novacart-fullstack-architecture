@@ -69,6 +69,16 @@ export function ApiInspector() {
                 </span>
                 <span title={entry.summary}>
                   {entry.url} <span style={{ color: "var(--text-muted)" }}>— {entry.summary}</span>
+                  {entry.edgeCache && (
+                    <span className="badge" style={{ marginLeft: "6px" }}>
+                      CDN:{entry.edgeCache}
+                    </span>
+                  )}
+                  {entry.edgeUpstream && (
+                    <span className="badge" style={{ marginLeft: "6px" }}>
+                      {entry.edgeUpstream}
+                    </span>
+                  )}
                 </span>
                 <span className={entry.status >= 400 ? "badge badge-warn" : "badge badge-success"}>
                   {entry.status}

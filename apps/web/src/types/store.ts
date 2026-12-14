@@ -43,6 +43,8 @@ export interface HttpLogEntry {
   durationMs: number;
   timestamp: string;
   summary: string;
+  edgeCache?: string;
+  edgeUpstream?: string;
 }
 
 export interface OrderItemSummary {

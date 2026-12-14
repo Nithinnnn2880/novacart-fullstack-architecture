@@ -1,0 +1,31 @@
+{
+  "zone": "novacart.local",
+  "ttlSeconds": 300,
+  "records": [
+    {
+      "host": "novacart.local",
+      "type": "A",
+      "value": "127.0.0.1",
+      "role": "Primary storefront edge entry"
+    },
+    {
+      "host": "cdn.novacart.local",
+      "type": "CNAME",
+      "value": "novacart.local",
+      "resolvedIp": "127.0.0.1",
+      "role": "Static asset CDN edge node"
+    },
+    {
+      "host": "api.novacart.local",
+      "type": "A",
+      "value": "127.0.0.1",
+      "role": "API gateway edge entry"
+    },
+    {
+      "host": "localhost",
+      "type": "A",
+      "value": "127.0.0.1",
+      "role": "Local development loopback"
+    }
+  ]
+}
